@@ -1,0 +1,113 @@
+{
+  "pack": "P52 AI-Ready Data Preparation Pack (SAMPLE)",
+  "company_sample": "Gujranwala HomeCart Online (fictional)",
+  "seed": 52,
+  "funnel": {
+    "raw_docs": 495,
+    "after_stub_drop": 465,
+    "after_stale_drop": 435,
+    "after_exact_dedupe": 408,
+    "after_near_dedupe_kept": 365
+  },
+  "dropped": {
+    "empty_or_stub": 30,
+    "stale_version": 30,
+    "exact_duplicate": 27,
+    "near_duplicate": 43
+  },
+  "near_dedupe": {
+    "method": "word 3-gram shingle Jaccard",
+    "threshold": 0.8,
+    "candidate_pairs_checked": 65209,
+    "pairs_at_or_above_threshold": 44,
+    "clusters_with_removed_members": 64
+  },
+  "pii": {
+    "total_redacted": 143,
+    "by_type": {
+      "email": 38,
+      "phone": 39,
+      "cnic": 32,
+      "order_id": 34
+    },
+    "docs_with_pii": 75
+  },
+  "junk_docs_cleaned": 80,
+  "metadata": {
+    "inferred_category": 41,
+    "detected_language": 59,
+    "owner_missing_kept": 75,
+    "category_missing_kept": 0,
+    "mean_score_before_pct": 93.9,
+    "mean_score_after_pct": 95.9
+  },
+  "kept_by_category": {
+    "Account & Login": 45,
+    "Delivery": 54,
+    "Orders & Tracking": 39,
+    "Payments": 45,
+    "Product Care": 45,
+    "Promotions": 47,
+    "Returns & Refunds": 45,
+    "Warranty": 45
+  },
+  "kept_by_language": {
+    "en": 318,
+    "roman_ur": 32,
+    "ur": 15
+  },
+  "kept_by_source_type": {
+    "help_article": 93,
+    "policy_doc": 86,
+    "product_faq": 113,
+    "support_macro": 73
+  },
+  "chunks": {
+    "total": 890,
+    "window_tokens": 80,
+    "overlap_tokens": 20,
+    "avg_tokens": 68.9,
+    "avg_per_doc": 2.44,
+    "min_tokens": 21,
+    "max_tokens": 80
+  },
+  "splits_kept_docs": {
+    "train": 297,
+    "dev": 34,
+    "test": 34
+  },
+  "leakage": {
+    "doc_ids_crossing_splits": 0,
+    "clusters_crossing_splits": 0
+  },
+  "eval_bm25_baseline": {
+    "questions": 50,
+    "hit_at_1": 0.8,
+    "hit_at_5": 1.0,
+    "mrr": 0.8883
+  },
+  "readiness": {
+    "before_score": 75.5,
+    "after_score": 99.2,
+    "before": {
+      "usable_content": 77.8,
+      "duplicate_free": 79.8,
+      "pii_free": 84.8,
+      "metadata_completeness": 93.9,
+      "retrieval_ready": 41.2
+    },
+    "after": {
+      "usable_content": 100.0,
+      "duplicate_free": 100.0,
+      "pii_free": 100.0,
+      "metadata_completeness": 95.9,
+      "retrieval_ready": 100.0
+    }
+  },
+  "honest_limits": [
+    "SAMPLE synthetic corpus; no real client data.",
+    "No embedding model or LLM was run; BM25 is a lexical baseline only.",
+    "Eval questions are templated from titles/categories, so they are easier than real user questions.",
+    "Owner metadata is never invented; missing owners stay missing and cap the readiness score."
+  ]
+}

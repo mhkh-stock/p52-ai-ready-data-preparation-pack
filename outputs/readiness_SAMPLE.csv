@@ -1,0 +1,6 @@
+component,weight_points,before_pct,after_pct,definition
+usable_content,20,77.8,100.0,% docs with >=8 content tokens and no HTML/encoding junk
+duplicate_free,20,79.8,100.0,% docs that are not an exact/near duplicate or stale version
+pii_free,20,84.8,100.0,% docs containing no PII pattern
+metadata_completeness,20,93.9,95.9,"mean % of 5 metadata fields present (category, language, owner, source_type, updated_at)"
+retrieval_ready,20,41.2,100.0,"before: % raw docs usable as-is (kept, PII-free, junk-free, full metadata); after: % kept docs chunked with chunk metadata"

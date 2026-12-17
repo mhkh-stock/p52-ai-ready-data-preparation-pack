@@ -1,0 +1,9 @@
+# Pinned versions, verified on Python 3.12 with the build venv.
+# Pipeline is standard library + pandas; openpyxl builds the
+# workbook, matplotlib the charts, reportlab the PDF.
+# No embedding/LLM library is used: retrieval baseline is BM25
+# implemented in src/analysis.py.
+pandas==2.2.3
+openpyxl==3.1.2
+reportlab==5.0.1
+matplotlib==3.6.3

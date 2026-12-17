@@ -1,0 +1,496 @@
+doc_id,status,related_doc_id,detail
+DOC-0001,kept,,
+DOC-0002,kept,,
+DOC-0003,kept,,
+DOC-0004,kept,,
+DOC-0005,kept,,
+DOC-0006,kept,,
+DOC-0007,kept,,
+DOC-0008,kept,,
+DOC-0009,kept,,
+DOC-0010,kept,,
+DOC-0011,kept,,
+DOC-0012,kept,,
+DOC-0013,kept,,
+DOC-0014,kept,,
+DOC-0015,kept,,
+DOC-0016,kept,,
+DOC-0017,kept,,
+DOC-0018,kept,,
+DOC-0019,kept,,
+DOC-0020,exact_duplicate,DOC-0386,identical normalised title+text hash
+DOC-0021,kept,,
+DOC-0022,kept,,
+DOC-0023,kept,,
+DOC-0024,kept,,
+DOC-0025,kept,,
+DOC-0026,kept,,
+DOC-0027,kept,,
+DOC-0028,kept,,
+DOC-0029,kept,,
+DOC-0030,kept,,
+DOC-0031,kept,,
+DOC-0032,kept,,
+DOC-0033,kept,,
+DOC-0034,kept,,
+DOC-0035,kept,,
+DOC-0036,kept,,
+DOC-0037,kept,,
+DOC-0038,kept,,
+DOC-0039,kept,,
+DOC-0040,kept,,
+DOC-0041,kept,,
+DOC-0042,kept,,
+DOC-0043,kept,,
+DOC-0044,kept,,
+DOC-0045,kept,,
+DOC-0046,kept,,
+DOC-0047,kept,,
+DOC-0048,kept,,
+DOC-0049,kept,,
+DOC-0050,near_duplicate,DOC-0372,shingle Jaccard 0.888 to representative (threshold 0.8)
+DOC-0051,kept,,
+DOC-0052,kept,,
+DOC-0053,kept,,
+DOC-0054,kept,,
+DOC-0055,kept,,
+DOC-0056,kept,,
+DOC-0057,kept,,
+DOC-0058,kept,,
+DOC-0059,kept,,
+DOC-0060,kept,,
+DOC-0061,kept,,
+DOC-0062,kept,,
+DOC-0063,kept,,
+DOC-0064,kept,,
+DOC-0065,kept,,
+DOC-0066,kept,,
+DOC-0067,kept,,
+DOC-0068,kept,,
+DOC-0069,kept,,
+DOC-0070,kept,,
+DOC-0071,kept,,
+DOC-0072,kept,,
+DOC-0073,kept,,
+DOC-0074,kept,,
+DOC-0075,kept,,
+DOC-0076,kept,,
+DOC-0077,kept,,
+DOC-0078,kept,,
+DOC-0079,kept,,
+DOC-0080,kept,,
+DOC-0081,kept,,
+DOC-0082,kept,,
+DOC-0083,kept,,
+DOC-0084,kept,,
+DOC-0085,kept,,
+DOC-0086,kept,,
+DOC-0087,kept,,
+DOC-0088,kept,,
+DOC-0089,kept,,
+DOC-0090,kept,,
+DOC-0091,kept,,
+DOC-0092,kept,,
+DOC-0093,kept,,
+DOC-0094,kept,,
+DOC-0095,kept,,
+DOC-0096,kept,,
+DOC-0097,kept,,
+DOC-0098,kept,,
+DOC-0099,kept,,
+DOC-0100,kept,,
+DOC-0101,kept,,
+DOC-0102,kept,,
+DOC-0103,kept,,
+DOC-0104,exact_duplicate,DOC-0400,identical normalised title+text hash
+DOC-0105,kept,,
+DOC-0106,kept,,
+DOC-0107,kept,,
+DOC-0108,kept,,
+DOC-0109,kept,,
+DOC-0110,kept,,
+DOC-0111,kept,,
+DOC-0112,near_duplicate,DOC-0368,shingle Jaccard 0.923 to representative (threshold 0.8)
+DOC-0113,kept,,
+DOC-0114,kept,,
+DOC-0115,kept,,
+DOC-0116,kept,,
+DOC-0117,kept,,
+DOC-0118,kept,,
+DOC-0119,kept,,
+DOC-0120,kept,,
+DOC-0121,kept,,
+DOC-0122,kept,,
+DOC-0123,kept,,
+DOC-0124,kept,,
+DOC-0125,kept,,
+DOC-0126,kept,,
+DOC-0127,kept,,
+DOC-0128,kept,,
+DOC-0129,near_duplicate,DOC-0361,shingle Jaccard 0.920 to representative (threshold 0.8)
+DOC-0130,kept,,
+DOC-0131,kept,,
+DOC-0132,kept,,
+DOC-0133,kept,,
+DOC-0134,kept,,
+DOC-0135,kept,,
+DOC-0136,kept,,
+DOC-0137,kept,,
+DOC-0138,kept,,
+DOC-0139,kept,,
+DOC-0140,kept,,
+DOC-0141,kept,,
+DOC-0142,kept,,
+DOC-0143,kept,,
+DOC-0144,kept,,
+DOC-0145,exact_duplicate,DOC-0388,identical normalised title+text hash
+DOC-0146,exact_duplicate,DOC-0377,identical normalised title+text hash
+DOC-0147,kept,,
+DOC-0148,kept,,
+DOC-0149,kept,,
+DOC-0150,kept,,
+DOC-0151,kept,,
+DOC-0152,kept,,
+DOC-0153,kept,,
+DOC-0154,kept,,
+DOC-0155,kept,,
+DOC-0156,kept,,
+DOC-0157,kept,,
+DOC-0158,kept,,
+DOC-0159,kept,,
+DOC-0160,kept,,
+DOC-0161,exact_duplicate,DOC-0399,identical normalised title+text hash
+DOC-0162,kept,,
+DOC-0163,kept,,
+DOC-0164,kept,,
+DOC-0165,kept,,
+DOC-0166,near_duplicate,DOC-0413,shingle Jaccard 0.869 to representative (threshold 0.8)
+DOC-0167,kept,,
+DOC-0168,near_duplicate,DOC-0411,shingle Jaccard 0.903 to representative (threshold 0.8)
+DOC-0169,kept,,
+DOC-0170,kept,,
+DOC-0171,kept,,
+DOC-0172,kept,,
+DOC-0173,kept,,
+DOC-0174,kept,,
+DOC-0175,kept,,
+DOC-0176,kept,,
+DOC-0177,kept,,
+DOC-0178,kept,,
+DOC-0179,kept,,
+DOC-0180,kept,,
+DOC-0181,kept,,
+DOC-0182,kept,,
+DOC-0183,kept,,
+DOC-0184,kept,,
+DOC-0185,kept,,
+DOC-0186,kept,,
+DOC-0187,kept,,
+DOC-0188,kept,,
+DOC-0189,kept,,
+DOC-0190,kept,,
+DOC-0191,kept,,
+DOC-0192,kept,,
+DOC-0193,kept,,
+DOC-0194,kept,,
+DOC-0195,kept,,
+DOC-0196,kept,,
+DOC-0197,kept,,
+DOC-0198,kept,,
+DOC-0199,kept,,
+DOC-0200,kept,,
+DOC-0201,kept,,
+DOC-0202,kept,,
+DOC-0203,kept,,
+DOC-0204,kept,,
+DOC-0205,kept,,
+DOC-0206,kept,,
+DOC-0207,kept,,
+DOC-0208,kept,,
+DOC-0209,near_duplicate,DOC-0373,shingle Jaccard 0.885 to representative (threshold 0.8)
+DOC-0210,kept,,
+DOC-0211,kept,,
+DOC-0212,kept,,
+DOC-0213,near_duplicate,DOC-0371,shingle Jaccard 1.000 to representative (threshold 0.8)
+DOC-0214,kept,,
+DOC-0215,kept,,
+DOC-0216,kept,,
+DOC-0217,kept,,
+DOC-0218,kept,,
+DOC-0219,kept,,
+DOC-0220,kept,,
+DOC-0221,kept,,
+DOC-0222,kept,,
+DOC-0223,kept,,
+DOC-0224,kept,,
+DOC-0225,kept,,
+DOC-0226,kept,,
+DOC-0227,kept,,
+DOC-0228,kept,,
+DOC-0229,kept,,
+DOC-0230,kept,,
+DOC-0231,kept,,
+DOC-0232,kept,,
+DOC-0233,kept,,
+DOC-0234,kept,,
+DOC-0235,kept,,
+DOC-0236,kept,,
+DOC-0237,near_duplicate,DOC-0005,shingle Jaccard 0.827 to representative (threshold 0.8)
+DOC-0238,exact_duplicate,DOC-0367,identical normalised title+text hash
+DOC-0239,kept,,
+DOC-0240,kept,,
+DOC-0241,kept,,
+DOC-0242,kept,,
+DOC-0243,kept,,
+DOC-0244,kept,,
+DOC-0245,kept,,
+DOC-0246,kept,,
+DOC-0247,kept,,
+DOC-0248,exact_duplicate,DOC-0387,identical normalised title+text hash
+DOC-0249,kept,,
+DOC-0250,kept,,
+DOC-0251,kept,,
+DOC-0252,kept,,
+DOC-0253,kept,,
+DOC-0254,kept,,
+DOC-0255,kept,,
+DOC-0256,kept,,
+DOC-0257,kept,,
+DOC-0258,exact_duplicate,DOC-0378,identical normalised title+text hash
+DOC-0259,kept,,
+DOC-0260,kept,,
+DOC-0261,near_duplicate,DOC-0420,shingle Jaccard 0.875 to representative (threshold 0.8)
+DOC-0262,kept,,
+DOC-0263,kept,,
+DOC-0264,kept,,
+DOC-0265,kept,,
+DOC-0266,kept,,
+DOC-0267,kept,,
+DOC-0268,kept,,
+DOC-0269,kept,,
+DOC-0270,kept,,
+DOC-0271,kept,,
+DOC-0272,kept,,
+DOC-0273,kept,,
+DOC-0274,kept,,
+DOC-0275,kept,,
+DOC-0276,kept,,
+DOC-0277,kept,,
+DOC-0278,kept,,
+DOC-0279,kept,,
+DOC-0280,kept,,
+DOC-0281,kept,,
+DOC-0282,near_duplicate,DOC-0376,shingle Jaccard 0.917 to representative (threshold 0.8)
+DOC-0283,kept,,
+DOC-0284,kept,,
+DOC-0285,kept,,
+DOC-0286,kept,,
+DOC-0287,kept,,
+DOC-0288,kept,,
+DOC-0289,kept,,
+DOC-0290,kept,,
+DOC-0291,kept,,
+DOC-0292,kept,,
+DOC-0293,kept,,
+DOC-0294,kept,,
+DOC-0295,near_duplicate,DOC-0410,shingle Jaccard 0.879 to representative (threshold 0.8)
+DOC-0296,kept,,
+DOC-0297,exact_duplicate,DOC-0379,identical normalised title+text hash
+DOC-0298,kept,,
+DOC-0299,kept,,
+DOC-0300,near_duplicate,DOC-0392,shingle Jaccard 0.942 to representative (threshold 0.8)
+DOC-0301,kept,,
+DOC-0302,kept,,
+DOC-0303,kept,,
+DOC-0304,kept,,
+DOC-0305,kept,,
+DOC-0306,near_duplicate,DOC-0431,shingle Jaccard 0.806 to representative (threshold 0.8)
+DOC-0307,kept,,
+DOC-0308,kept,,
+DOC-0309,kept,,
+DOC-0310,exact_duplicate,DOC-0365,identical normalised title+text hash
+DOC-0311,kept,,
+DOC-0312,kept,,
+DOC-0313,kept,,
+DOC-0314,kept,,
+DOC-0315,kept,,
+DOC-0316,near_duplicate,DOC-0428,shingle Jaccard 0.811 to representative (threshold 0.8)
+DOC-0317,kept,,
+DOC-0318,kept,,
+DOC-0319,kept,,
+DOC-0320,kept,,
+DOC-0321,kept,,
+DOC-0322,kept,,
+DOC-0323,kept,,
+DOC-0324,kept,,
+DOC-0325,near_duplicate,DOC-0382,shingle Jaccard 1.000 to representative (threshold 0.8)
+DOC-0326,kept,,
+DOC-0327,kept,,
+DOC-0328,kept,,
+DOC-0329,kept,,
+DOC-0330,kept,,
+DOC-0331,kept,,
+DOC-0332,kept,,
+DOC-0333,kept,,
+DOC-0334,kept,,
+DOC-0335,kept,,
+DOC-0336,kept,,
+DOC-0337,kept,,
+DOC-0338,kept,,
+DOC-0339,kept,,
+DOC-0340,kept,,
+DOC-0341,kept,,
+DOC-0342,kept,,
+DOC-0343,kept,,
+DOC-0344,kept,,
+DOC-0345,kept,,
+DOC-0346,kept,,
+DOC-0347,exact_duplicate,DOC-0383,identical normalised title+text hash
+DOC-0348,kept,,
+DOC-0349,kept,,
+DOC-0350,kept,,
+DOC-0351,kept,,
+DOC-0352,exact_duplicate,DOC-0364,identical normalised title+text hash
+DOC-0353,kept,,
+DOC-0354,kept,,
+DOC-0355,kept,,
+DOC-0356,kept,,
+DOC-0357,kept,,
+DOC-0358,kept,,
+DOC-0359,kept,,
+DOC-0360,kept,,
+DOC-0361,kept,,
+DOC-0362,exact_duplicate,DOC-0152,identical normalised title+text hash
+DOC-0363,exact_duplicate,DOC-0337,identical normalised title+text hash
+DOC-0364,kept,,
+DOC-0365,kept,,
+DOC-0366,near_duplicate,DOC-0299,shingle Jaccard 0.858 to representative (threshold 0.8)
+DOC-0367,kept,,
+DOC-0368,kept,,
+DOC-0369,exact_duplicate,DOC-0032,identical normalised title+text hash
+DOC-0370,near_duplicate,DOC-0193,shingle Jaccard 0.928 to representative (threshold 0.8)
+DOC-0371,kept,,
+DOC-0372,kept,,
+DOC-0373,kept,,
+DOC-0374,exact_duplicate,DOC-0086,identical normalised title+text hash
+DOC-0375,exact_duplicate,DOC-0125,identical normalised title+text hash
+DOC-0376,kept,,
+DOC-0377,kept,,
+DOC-0378,kept,,
+DOC-0379,kept,,
+DOC-0380,exact_duplicate,DOC-0139,identical normalised title+text hash
+DOC-0381,exact_duplicate,DOC-0153,identical normalised title+text hash
+DOC-0382,kept,,
+DOC-0383,kept,,
+DOC-0384,exact_duplicate,DOC-0170,identical normalised title+text hash
+DOC-0385,near_duplicate,DOC-0074,shingle Jaccard 0.959 to representative (threshold 0.8)
+DOC-0386,kept,,
+DOC-0387,kept,,
+DOC-0388,kept,,
+DOC-0389,near_duplicate,DOC-0246,shingle Jaccard 0.930 to representative (threshold 0.8)
+DOC-0390,exact_duplicate,DOC-0333,identical normalised title+text hash
+DOC-0391,exact_duplicate,DOC-0234,identical normalised title+text hash
+DOC-0392,kept,,
+DOC-0393,exact_duplicate,DOC-0079,identical normalised title+text hash
+DOC-0394,near_duplicate,DOC-0063,shingle Jaccard 1.000 to representative (threshold 0.8)
+DOC-0395,exact_duplicate,DOC-0073,identical normalised title+text hash
+DOC-0396,exact_duplicate,DOC-0030,identical normalised title+text hash
+DOC-0397,exact_duplicate,DOC-0343,identical normalised title+text hash
+DOC-0398,exact_duplicate,DOC-0269,identical normalised title+text hash
+DOC-0399,kept,,
+DOC-0400,kept,,
+DOC-0401,kept,,
+DOC-0402,kept,,
+DOC-0403,near_duplicate,DOC-0278,shingle Jaccard 0.897 to representative (threshold 0.8)
+DOC-0404,near_duplicate,DOC-0195,shingle Jaccard 0.867 to representative (threshold 0.8)
+DOC-0405,kept,,
+DOC-0406,near_duplicate,DOC-0233,shingle Jaccard 0.944 to representative (threshold 0.8)
+DOC-0407,kept,,
+DOC-0408,near_duplicate,DOC-0173,shingle Jaccard 0.890 to representative (threshold 0.8)
+DOC-0409,near_duplicate,DOC-0158,shingle Jaccard 0.919 to representative (threshold 0.8)
+DOC-0410,kept,,
+DOC-0411,kept,,
+DOC-0412,near_duplicate,DOC-0308,shingle Jaccard 0.876 to representative (threshold 0.8)
+DOC-0413,kept,,
+DOC-0414,near_duplicate,DOC-0377,shingle Jaccard 0.873 to representative (threshold 0.8)
+DOC-0415,near_duplicate,DOC-0199,shingle Jaccard 0.883 to representative (threshold 0.8)
+DOC-0416,near_duplicate,DOC-0355,shingle Jaccard 0.854 to representative (threshold 0.8)
+DOC-0417,near_duplicate,DOC-0031,shingle Jaccard 0.849 to representative (threshold 0.8)
+DOC-0418,near_duplicate,DOC-0269,shingle Jaccard 0.855 to representative (threshold 0.8)
+DOC-0419,near_duplicate,DOC-0186,shingle Jaccard 0.838 to representative (threshold 0.8)
+DOC-0420,kept,,
+DOC-0421,near_duplicate,DOC-0036,shingle Jaccard 0.868 to representative (threshold 0.8)
+DOC-0422,near_duplicate,DOC-0048,shingle Jaccard 0.871 to representative (threshold 0.8)
+DOC-0423,kept,,
+DOC-0424,near_duplicate,DOC-0359,shingle Jaccard 0.820 to representative (threshold 0.8)
+DOC-0425,near_duplicate,DOC-0392,shingle Jaccard 0.888 to representative (threshold 0.8)
+DOC-0426,near_duplicate,DOC-0267,shingle Jaccard 0.865 to representative (threshold 0.8)
+DOC-0427,near_duplicate,DOC-0400,shingle Jaccard 0.837 to representative (threshold 0.8)
+DOC-0428,kept,,
+DOC-0429,near_duplicate,DOC-0211,shingle Jaccard 0.815 to representative (threshold 0.8)
+DOC-0430,near_duplicate,DOC-0305,shingle Jaccard 0.891 to representative (threshold 0.8)
+DOC-0431,kept,,
+DOC-0432,near_duplicate,DOC-0082,shingle Jaccard 0.894 to representative (threshold 0.8)
+DOC-0433,near_duplicate,DOC-0125,shingle Jaccard 0.871 to representative (threshold 0.8)
+DOC-0434,near_duplicate,DOC-0170,shingle Jaccard 0.803 to representative (threshold 0.8)
+DOC-0435,kept,,
+DOC-0436,stale_version,DOC-0342,version 3 superseded by version 4
+DOC-0437,stale_version,DOC-0058,version 2 superseded by version 3
+DOC-0438,stale_version,DOC-0070,version 3 superseded by version 4
+DOC-0439,stale_version,DOC-0329,version 1 superseded by version 2
+DOC-0440,stale_version,DOC-0148,version 1 superseded by version 2
+DOC-0441,stale_version,DOC-0304,version 1 superseded by version 2
+DOC-0442,stale_version,DOC-0059,version 3 superseded by version 4
+DOC-0443,stale_version,DOC-0228,version 2 superseded by version 3
+DOC-0444,stale_version,DOC-0180,version 3 superseded by version 4
+DOC-0445,stale_version,DOC-0355,version 3 superseded by version 4
+DOC-0446,stale_version,DOC-0194,version 1 superseded by version 2
+DOC-0447,stale_version,DOC-0221,version 1 superseded by version 2
+DOC-0448,stale_version,DOC-0294,version 3 superseded by version 4
+DOC-0449,stale_version,DOC-0233,version 1 superseded by version 2
+DOC-0450,stale_version,DOC-0107,version 3 superseded by version 4
+DOC-0451,stale_version,DOC-0251,version 3 superseded by version 4
+DOC-0452,stale_version,DOC-0056,version 1 superseded by version 2
+DOC-0453,stale_version,DOC-0007,version 1 superseded by version 2
+DOC-0454,stale_version,DOC-0333,version 3 superseded by version 4
+DOC-0455,stale_version,DOC-0319,version 3 superseded by version 4
+DOC-0456,stale_version,DOC-0214,version 3 superseded by version 4
+DOC-0457,stale_version,DOC-0237,version 1 superseded by version 2
+DOC-0458,stale_version,DOC-0289,version 1 superseded by version 2
+DOC-0459,stale_version,DOC-0293,version 1 superseded by version 2
+DOC-0460,stale_version,DOC-0100,version 1 superseded by version 2
+DOC-0461,stale_version,DOC-0016,version 1 superseded by version 2
+DOC-0462,stale_version,DOC-0141,version 2 superseded by version 3
+DOC-0463,stale_version,DOC-0157,version 1 superseded by version 2
+DOC-0464,stale_version,DOC-0243,version 1 superseded by version 2
+DOC-0465,stale_version,DOC-0250,version 1 superseded by version 2
+DOC-0466,empty_or_stub,,0 content tokens (< 8)
+DOC-0467,empty_or_stub,,1 content tokens (< 8)
+DOC-0468,empty_or_stub,,2 content tokens (< 8)
+DOC-0469,empty_or_stub,,2 content tokens (< 8)
+DOC-0470,empty_or_stub,,4 content tokens (< 8)
+DOC-0471,empty_or_stub,,2 content tokens (< 8)
+DOC-0472,empty_or_stub,,0 content tokens (< 8)
+DOC-0473,empty_or_stub,,3 content tokens (< 8)
+DOC-0474,empty_or_stub,,3 content tokens (< 8)
+DOC-0475,empty_or_stub,,1 content tokens (< 8)
+DOC-0476,empty_or_stub,,0 content tokens (< 8)
+DOC-0477,empty_or_stub,,1 content tokens (< 8)
+DOC-0478,empty_or_stub,,2 content tokens (< 8)
+DOC-0479,empty_or_stub,,2 content tokens (< 8)
+DOC-0480,empty_or_stub,,4 content tokens (< 8)
+DOC-0481,empty_or_stub,,2 content tokens (< 8)
+DOC-0482,empty_or_stub,,0 content tokens (< 8)
+DOC-0483,empty_or_stub,,3 content tokens (< 8)
+DOC-0484,empty_or_stub,,3 content tokens (< 8)
+DOC-0485,empty_or_stub,,1 content tokens (< 8)
+DOC-0486,empty_or_stub,,0 content tokens (< 8)
+DOC-0487,empty_or_stub,,1 content tokens (< 8)
+DOC-0488,empty_or_stub,,2 content tokens (< 8)
+DOC-0489,empty_or_stub,,2 content tokens (< 8)
+DOC-0490,empty_or_stub,,4 content tokens (< 8)
+DOC-0491,empty_or_stub,,0 content tokens (< 8)
+DOC-0492,empty_or_stub,,0 content tokens (< 8)
+DOC-0493,empty_or_stub,,0 content tokens (< 8)
+DOC-0494,empty_or_stub,,0 content tokens (< 8)
+DOC-0495,empty_or_stub,,0 content tokens (< 8)
