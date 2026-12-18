@@ -125,9 +125,12 @@ def main():
             f"train {s['splits_kept_docs']['train']}, dev "
             f"{s['splits_kept_docs']['dev']}, test "
             f"{s['splits_kept_docs']['test']}; leakage check: "
-            f"{s['leakage']['doc_ids_crossing_splits']} doc ids "
-            f"and {s['leakage']['clusters_crossing_splits']} "
-            "near-dup clusters cross splits.", body),
+            f"{s['leakage']['doc_ids_crossing_splits']} doc ids, "
+            f"{s['leakage']['clusters_crossing_splits']} "
+            "near-dup clusters and "
+            f"{s['leakage']['near_pairs_ge_0.70_crossing_splits']} "
+            "near-copy pairs (similarity >= 0.70) cross splits.",
+            body),
         Paragraph("Retrieval baseline (BM25, honest floor)", h2),
         Paragraph(
             f"{ev['questions']} templated questions drawn from "

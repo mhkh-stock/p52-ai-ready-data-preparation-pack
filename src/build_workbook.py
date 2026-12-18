@@ -30,6 +30,15 @@ def read_csv(name):
         return list(csv.DictReader(f))
 
 
+def safe_text(value):
+    """A title/question starting with = + - @ would become a live
+    Excel formula; prefix it so it stays text."""
+    if isinstance(value, str) and value[:1] in ("=", "+", "-",
+                                                "@", "\t", "\r"):
+        return "'" + value
+    return value
+
+
 def sheet(wb, title, headers, rows, widths):
     ws = wb.create_sheet(title)
     ws.append(headers)
@@ -106,7 +115,7 @@ def main():
           ["Question ID", "Question", "Language",
            "Expected doc", "Rank of first expected",
            "Hit@1", "Hit@5", "Reciprocal rank"],
-          [[r["question_id"], r["question"], r["language"],
+          [[r["question_id"], safe_text(r["question"]), r["language"],
             r["expected_doc_id"],
             int(r["rank_of_first_expected"]),
             int(r["hit_at_1"]), int(r["hit_at_5"]),
@@ -116,8 +125,8 @@ def main():
     sheet(wb, "CleanDocs",
           ["Doc ID", "Title", "Category", "Language", "Owner",
            "Split", "Metadata %", "Chunks"],
-          [[r["doc_id"], r["title"], r["category"],
-            r["language"], r["owner"], r["split"],
+          [[r["doc_id"], safe_text(r["title"]), r["category"],
+            r["language"], safe_text(r["owner"]), r["split"],
             float(r["metadata_score_pct"]),
             int(r["chunk_count"])] for r in clean],
           [12, 58, 20, 12, 18, 10, 12, 10])

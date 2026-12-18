@@ -72,19 +72,21 @@
     "max_tokens": 80
   },
   "splits_kept_docs": {
-    "train": 297,
-    "dev": 34,
-    "test": 34
+    "train": 294,
+    "dev": 36,
+    "test": 35
   },
   "leakage": {
     "doc_ids_crossing_splits": 0,
-    "clusters_crossing_splits": 0
+    "clusters_crossing_splits": 0,
+    "near_pairs_ge_0.70_crossing_splits": 0,
+    "near_pairs_ge_0.70_kept": 16
   },
   "eval_bm25_baseline": {
     "questions": 50,
-    "hit_at_1": 0.8,
+    "hit_at_1": 0.82,
     "hit_at_5": 1.0,
-    "mrr": 0.8883
+    "mrr": 0.895
   },
   "readiness": {
     "before_score": 75.5,

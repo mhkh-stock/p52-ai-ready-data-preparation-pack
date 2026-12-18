@@ -28,8 +28,8 @@ invented PII) so the pipeline can be scored against known ground
 truth. The skill and the method are real, the business is not.
 The sample proves the method works: 495 → 365 kept documents,
 143 PII items redacted across 75 docs, 890 chunks, split leakage
-0, readiness 75.5 → 99.2 / 100, BM25 hit@1 0.80 / hit@5 1.00 /
-MRR 0.8883 on 50 templated questions. Two more honest limits,
+0 (doc ids, clusters and near-copy pairs ≥ 0.70), readiness 75.5 → 99.2 / 100, BM25 hit@1 0.82 / hit@5 1.00 /
+MRR 0.8950 on 50 templated questions. Two more honest limits,
 stated in the repo: 5 of 35 planted near-duplicates survive both
 copies (similarity pushed below the 0.80 threshold by appended
 PII; distinct pages reach 0.785, so the threshold is a measured
@@ -71,7 +71,7 @@ with planted defects, 365 kept, 30 stubs + 30 stale + 27 exact +
 43 near duplicates dropped with reasons, 143 PII items redacted
 (38 emails, 39 phones, 32 CNIC-like, 34 order ids) with zero PII
 patterns left in the clean corpus/chunks, 890 chunks verified
-for coverage/overlap, split leakage 0 doc ids / 0 clusters,
-readiness 75.5 → 99.2, BM25 hit@1 0.80 / hit@5 1.00 / MRR
-0.8883, live Excel dashboard, and a verification suite that
+for coverage/overlap, split leakage 0 doc ids / 0 clusters / 0 near-copy pairs ≥ 0.70,
+readiness 75.5 → 99.2, BM25 hit@1 0.82 / hit@5 1.00 / MRR
+0.8950, live Excel dashboard, and a verification suite that
 recomputes every number independently from the raw data.

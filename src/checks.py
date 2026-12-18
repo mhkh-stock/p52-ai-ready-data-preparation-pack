@@ -56,21 +56,48 @@ def load(path):
 
 # ---- independent re-implementations (not imported) -------------
 def my_clean(text):
-    t = html_mod.unescape(html_mod.unescape(text or ""))
+    t = re.sub(r"<(script|style)\b[^>]*>.*?</\1>", " ",
+               text or "", flags=re.I | re.S)
     t = re.sub(r"<[^>]+>", " ", t)
+    t = html_mod.unescape(html_mod.unescape(t))
     t = (t.replace("â€™", "'").replace("â€“", "-")
-          .replace("Â", ""))
+          .replace("Â", "").replace("â€œ", '"')
+          .replace("â€\x9d", '"'))
     t = unicodedata.normalize("NFC", t)
-    t = t.replace("’", "'").replace("‘", "'")
+    digits = {ord(a) + i: str(i)
+              for a in ("\u0660", "\u06f0") for i in range(10)}
+    t = t.translate(digits)
+    t = (t.replace("’", "'").replace("‘", "'")
+          .replace("“", '"').replace("”", '"'))
+    t = re.sub(r"[\u200b\u2060\ufeff\u202a-\u202e"
+               r"\u2066-\u2069]", "", t)
+    t = re.sub(r"(?<=\d)[\u2013\u2014](?=\d)", "-", t)
     return re.sub(r"\s+", " ", t).strip()
 
 
-PII = [("cnic", re.compile(r"\b\d{5}-\d{7}-\d\b"), "[CNIC]"),
-       ("email", re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b"),
+# mirror of the analysis.py spec (variants included), written
+# independently here so a pattern edit on one side fails checks
+PII = [("cnic", re.compile(r"(?<!\d)\d{5}[- ]?\d{7}[- ]?\d(?!\w)"),
+        "[CNIC]"),
+       ("email", re.compile(
+           r"(?<![\w.+-])[\w.+-]+@[\w-]+\.[\w.-]*[\w](?![\w-])"),
         "[EMAIL]"),
-       ("phone", re.compile(r"(?:\+92[- ]?|0)3\d{2}[- ]?\d{7}\b"),
+       ("email", re.compile(
+           r"(?<![\w.+-])[\w.+-]+\s*(?:\(at\)|\[at\])\s*[\w-]+"
+           r"(?:\s*(?:\(dot\)|\[dot\]|\.)\s*[\w-]+)+", re.I),
+        "[EMAIL]"),
+       ("phone", re.compile(
+           r"(?<!\d)(?:(?:\+92|0092|92)[\s.\-]?\(?|\(?0?)"
+           r"(3\d{2})\)?[\s.\-]?\d{3}[\s.\-]?\d{4}(?!\w)"),
         "[PHONE]"),
-       ("order_id", re.compile(r"\bORD-\d{5,}\b"), "[ORDER_ID]")]
+       ("phone", re.compile(
+           r"(?<!\d)(?:(?:\+92|0092)[\s.\-]?(?:2[1-9]|[3-9]\d)"
+           r"[\s.\-]?\d{7,8}"
+           r"|0(?:2[1-9]|[3-9]\d)[\- ]\d{7,8})(?!\w)"),
+        "[PHONE]"),
+       ("order_id", re.compile(
+           r"(?<![A-Za-z0-9])ORD[- ]?\d{5,}(?!\d)", re.I),
+        "[ORDER_ID]")]
 
 
 def my_redact(text):
@@ -180,6 +207,11 @@ def main():
     for doc in raw:
         cleaned = my_clean(doc["body"])
         redacted, counts = my_redact(cleaned)
+        for field in ("title", "tags"):
+            _r, extra = my_redact(my_clean(doc[field])
+                                  if field == "title"
+                                  else doc[field])
+            counts.update(extra)
         my_clean_text[doc["doc_id"]] = redacted
         my_pii_total.update(counts)
         if doc["body"].strip() and re.search(
@@ -216,6 +248,8 @@ def main():
                       for _, p, _ in PII))
     # zero PII patterns left in clean docs / chunks
     for name, rows, field in [("clean", clean, "clean_text"),
+                              ("clean titles", clean, "title"),
+                              ("clean tags", clean, "tags"),
                               ("chunks", chunks, "text")]:
         hits = sum(1 for r in rows for _, p, _ in PII
                    if p.search(r[field]))
@@ -385,13 +419,38 @@ def main():
                    & kept_split_ids["test"]))
     check("leakage summary zero",
           summary["leakage"]["doc_ids_crossing_splits"] == 0
-          and summary["leakage"]["clusters_crossing_splits"] == 0)
+          and summary["leakage"]["clusters_crossing_splits"] == 0
+          and summary["leakage"]
+          ["near_pairs_ge_0.70_crossing_splits"] == 0)
+    # independent guard audit: every kept pair with shingle
+    # Jaccard >= 0.70 must share a split (near-copies below the
+    # dedupe threshold are still leakage across train/test)
+    kept_shingles = {d["doc_id"]: my_shingles(d["clean_text"])
+                     for d in clean}
+    guard_cross = guard_pairs = 0
+    kept_list = sorted(kept_shingles)
+    for i, a in enumerate(kept_list):
+        for b in kept_list[i + 1:]:
+            sa, sb = kept_shingles[a], kept_shingles[b]
+            if sa and sb and len(sa & sb) / len(sa | sb) >= 0.70:
+                guard_pairs += 1
+                if clean_by_id[a]["split"] \
+                        != clean_by_id[b]["split"]:
+                    guard_cross += 1
+    check("no near pair >=0.70 crosses splits", guard_cross == 0,
+          f"{guard_cross} crossing of {guard_pairs}")
+    check("guard pair count recompute",
+          guard_pairs == summary["leakage"]
+          ["near_pairs_ge_0.70_kept"],
+          f"{guard_pairs}")
     check("splits rows = kept + removed cluster members",
           len(splits) == len(clean) + len(removed))
 
     # ---- eval set + BM25 recompute ----
     check("eval questions", len(eval_rows) == 50
           == summary["eval_bm25_baseline"]["questions"])
+    check("eval questions all distinct",
+          len({r["question"] for r in eval_rows}) == 50)
     corpus = [my_tokens(clean_by_id[r["doc_id"]]["title"]
                         + " " + r["text"]) for r in chunks]
     chunk_ids = [r["chunk_id"] for r in chunks]
@@ -662,6 +721,53 @@ def main():
           bm.rank(["warranty", "claim"])[0][0] == 1)
     check("edge placeholder tokens not content",
           A.content_token_count("[EMAIL] [PHONE] hello") == 1)
+    # --- regression: PII variants (real-world formats) ---
+    for text, kind in [
+            ("0321-123 4567", "phone"), ("0092 321 1234567", "phone"),
+            ("92 321 1234567", "phone"), ("(0321) 1234567", "phone"),
+            ("0321.1234567", "phone"), ("3211234567", "phone"),
+            ("042-35781234", "phone"), ("021 34567890", "phone"),
+            ("+92 42 35781234", "phone"),
+            ("3520212345671", "cnic"), ("35202 1234567 1", "cnic"),
+            ("35202\u20131234567\u20131", "cnic"),
+            ("ahmed(at)example(dot)pk", "email"),
+            ("ahmed [at] example.pk", "email"),
+            ("ord-123456", "order_id"), ("ORD123456", "order_id"),
+            ("ORD 123456", "order_id")]:
+        got = A.redact_pii(A.clean_text("contact " + text))[1]
+        check(f"variant {text}", [k for k, _, _ in got] == [kind],
+              str(got))
+    check("variant urdu digits phone",
+          A.redact_pii(A.clean_text(
+              "فون ۰۳۲۱۱۲۳۴۵۶۷"))[1][0][0] == "phone")
+    for text in ["id 103211234567", "call 032112345678",
+                 "PKR 150,000, 30-month, 2026-02-08, 12:30",
+                 "serial 12345-1234567-1x"]:
+        check(f"no false PII {text}",
+              A.redact_pii(A.clean_text(text))[1] == [])
+    check("edge script block removed",
+          A.clean_text("<p>Hi</p><script>alert(1)</script>")
+          == "Hi")
+    check("edge literal entity tag kept",
+          A.clean_text("use &lt;b&gt; bold") == "use <b> bold")
+    check("edge bidi control removed, ZWNJ kept",
+          "\u202e" not in A.clean_text("a\u202eb")
+          and "\u200c" in A.clean_text("اردو\u200cمتن"))
+    check("edge placeholder glued to label",
+          A.content_token_count("email:[EMAIL] ([PHONE]). hi")
+          == 2)
+    try:
+        A.chunk_text(short, size=10, overlap=-5)
+        check("edge negative overlap raises", False)
+    except ValueError:
+        check("edge negative overlap raises", True)
+    check("edge short roman urdu",
+          A.detect_language("delivery charges hain")
+          == "roman_ur")
+    check("edge category word boundary",
+          A.infer_category("", "accountant and filtering") == "")
+    check("edge category tie is missing, not a guess",
+          A.infer_category("", "delivery return") == "")
 
     print(f"P52 checks: {CHECKS} run, {len(FAILURES)} failed")
     for failure in FAILURES[:40]:

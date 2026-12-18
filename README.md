@@ -50,7 +50,7 @@ split is leakage-checked at document and near-duplicate-cluster
 level, and a labelled question set proves retrieval works before
 any model is paid for. In this SAMPLE: **495 raw docs → 365 kept,
 143 PII items redacted, 890 chunks, readiness 75.5 → 99.2 / 100,
-BM25 hit@1 0.80, hit@5 1.00, MRR 0.8883** on 50 templated
+BM25 hit@1 0.82, hit@5 1.00, MRR 0.8950** on 50 templated
 questions.
 
 ## Findings (computed from the SAMPLE data)
@@ -92,15 +92,20 @@ questions.
   min 21, max 80), each chunk carrying doc_id, chunk_index,
   category, language and char/token counts. Coverage and overlap
   are verified word-for-word in `src/checks.py`.
-- **Split without leakage:** train 297 / dev 34 / test 34 at
+- **Split without leakage:** train 294 / dev 36 / test 35 at
   document level, assigned by near-duplicate cluster and
   stratified by category. Removed duplicate members inherit their
-  representative's split, so the audit can prove **0 doc ids and
-  0 clusters cross splits**.
+  representative's split. I also force kept near-copy pairs
+  (similarity ≥ 0.70, below the dedupe threshold — 16 such pairs
+  here, including the 5 measured misses above) into the same
+  split, because a near-copy of a test doc in train is leakage
+  even when both copies legitimately survive dedupe. The audit
+  proves **0 doc ids, 0 clusters and 0 near pairs ≥ 0.70 cross
+  splits**.
 - **Retrieval floor, measured:** 50 templated questions drawn from
   test-split docs, each labelled with expected doc/chunk ids.
-  BM25 over title + chunk text: **hit@1 0.80, hit@5 1.00, MRR
-  0.8883**. Templated questions share vocabulary with their source
+  BM25 over title + chunk text: **hit@1 0.82, hit@5 1.00, MRR
+  0.8950**. Templated questions share vocabulary with their source
   docs, so they are easier than real user questions — this is a
   sanity floor and a regression test for corpus changes, not a
   chatbot promise.
@@ -116,10 +121,15 @@ questions.
 1. **Ingest + clean.** HTML tags/entities, mojibake (`Â`, `â€“`),
    smart quotes and whitespace normalised (NFC). Junk documents
    are counted, not silently fixed.
-2. **PII redaction.** Regexes for CNIC-like numbers, emails,
-   Pakistani mobile numbers (`03xx-…`, `+92…`) and order ids,
-   replaced with `[CNIC]` / `[EMAIL]` / `[PHONE]` / `[ORDER_ID]`
-   and counted by type — for every document, before any drop.
+2. **PII redaction.** Regexes for CNIC-like numbers (dashed,
+   spaced or bare 13-digit), emails (including `(at)`/`(dot)`
+   obfuscation), Pakistani numbers (`03xx-…`, `0321-123 4567`,
+   `(0321) …`, `+92`/`0092` forms, landlines, Urdu-script digits)
+   and order ids (`ORD-…`, `ord…`), replaced with `[CNIC]` /
+   `[EMAIL]` / `[PHONE]` / `[ORDER_ID]` and counted by type —
+   body, title and tags, for every document, before any drop.
+   Digit-boundary guards stop partial matches inside longer
+   numbers.
 3. **Stub + stale drops.** Fewer than 8 content tokens after
    redaction (placeholders don't count) = stub. Same title with a
    lower version than the current page = stale.
@@ -136,7 +146,8 @@ questions.
 7. **Chunking.** 80 whitespace tokens, 20 overlap; a short
    document yields one chunk, an empty one none.
 8. **Split.** Cluster-level, category-stratified, deterministic
-   hash order; leakage audited in SQL and in checks.
+   hash order, with kept pairs at similarity ≥ 0.70 forced into
+   one split; leakage audited in SQL and in checks.
 9. **Eval + BM25 baseline.** Templated labelled questions from
    test docs; BM25 (k1 = 1.5, b = 0.75) over title + chunk text;
    hit@1 / hit@5 / MRR reported as a lexical floor.
@@ -171,7 +182,7 @@ python3 src/run_all.py --skip-generate   # client mode: pipeline
                                   # data/raw (never regenerates)
 ```
 
-`src/checks.py` independently recomputes the headline numbers
+I wrote `src/checks.py` to independently recompute the headline numbers
 from the raw data and outputs (its own cleaning/redaction/Jaccard/
 BM25 code), verifies chunk coverage and overlap word-for-word,
 split leakage, workbook formulas, SQL query values, PDF/PNG

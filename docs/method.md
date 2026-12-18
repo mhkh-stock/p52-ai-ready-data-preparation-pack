@@ -38,23 +38,34 @@ both survive, not that a specific id survives.
 
 In order; every raw document ends with exactly one disposition.
 
-1. **Clean.** HTML-unescape (twice, for double-encoded
-   entities), strip tags, repair mojibake (`â€™` → `'`,
-   `â€“` → `-`, stray `Â` removed), NFC normalise, straighten
-   smart quotes, collapse whitespace. A document is counted as
-   junk if the raw body contains tags, entities, mojibake,
-   tabs/CR or double spaces.
-2. **Redact PII** (every document, before any drop):
-   CNIC-like `\d{5}-\d{7}-\d` → `[CNIC]`, email → `[EMAIL]`,
-   Pakistani mobile `(?:+92[- ]?|0)3\d{2}[- ]?\d{7}` → `[PHONE]`,
-   order id `ORD-\d{5,}` → `[ORDER_ID]`. Order matters: CNIC is
-   matched before phone. Findings store type, placeholder and a
-   masked preview only — never the raw value.
+1. **Clean.** Script/style blocks removed whole, real tags
+   stripped before entity unescaping (so literal `&lt;b&gt;`
+   text survives), HTML-unescape twice for double-encoded
+   entities, mojibake repaired (`â€™` → `'`, `â€“` → `-`, stray
+   `Â` removed), NFC normalise, Eastern-Arabic/Urdu digits
+   transliterated to ASCII, smart quotes straightened,
+   bidi-control/zero-width characters dropped (ZWNJ/ZWJ kept —
+   meaningful in Urdu), whitespace collapsed. A document is
+   counted as junk if the raw body contains tags, entities,
+   mojibake, tabs/CR or double spaces.
+2. **Redact PII** (every document — body, title and tags —
+   before any drop): CNIC-like dashed/spaced/bare 13-digit →
+   `[CNIC]`, email including `(at)`/`(dot)` obfuscation →
+   `[EMAIL]`, Pakistani mobile (`03xx-…`, `0321-123 4567`,
+   `(0321) …`, dotted, `+92`/`0092`/`92`/bare forms) and
+   landline (`042-…`, `+92 42 …`) → `[PHONE]`, order id
+   `ORD-…`/`ord…`/`ORD …` → `[ORDER_ID]`. Digit-boundary guards
+   prevent partial matches inside longer numbers. Order
+   matters: CNIC is matched before phone. Findings store type,
+   placeholder and a masked preview only — never the raw value.
 3. **Stub drop.** Fewer than 8 content tokens after redaction,
    placeholders excluded. A document that is only an email and a
    phone number is a stub, however real the contact details were.
-4. **Stale drop.** Within one exact title, documents whose
-   version is below the group's maximum version are stale.
+4. **Stale drop.** Within one normalised title (case/whitespace
+   variants are one page), documents whose version is below the
+   group's maximum are stale — unless they carry a different
+   stated category from the newest version, which makes them a
+   different page that happens to share a generic title.
 5. **Exact dedupe.** SHA-256 over normalised title + clean text.
    Title is part of the key: identical boilerplate under two
    different titles is two pages, not a duplicate.
@@ -71,8 +82,11 @@ In order; every raw document ends with exactly one disposition.
    real data the cluster table should be eyeballed.
 7. **Metadata repair.** Missing language → detected (Urdu-script
    letter share > 30% ⇒ `ur`; ≥ 3 Roman Urdu stopwords ⇒
-   `roman_ur`; else `en`). Missing category → keyword-rule
-   inference over title + text. Both flagged per document
+   `roman_ur`, or a short text where stopwords are ≥ 25% of
+   tokens; else `en`). Missing category → keyword-rule
+   inference over title + text, ASCII keywords on word
+   boundaries ("accountant" is not Account & Login); a tie for
+   first place leaves the category missing rather than guessing. Both flagged per document
    (`language_detected`, `category_inferred`). Owner is never
    invented. Completeness = % of {category, language, owner,
    source_type, updated_at} present.
@@ -87,8 +101,11 @@ In order; every raw document ends with exactly one disposition.
    category, ordered by SHA-256(seed:cluster_id). Removed
    cluster members inherit the representative's split in
    `splits_SAMPLE.csv` so the leakage audit covers them.
-   Leakage = any doc_id or cluster_id appearing in more than one
-   split; required value 0.
+   Kept pairs with similarity ≥ 0.70 (below the dedupe
+   threshold, so both survive) are unioned into one split
+   group: a near-copy of a test document in train is leakage.
+   Leakage = any doc_id, cluster_id or ≥ 0.70 pair crossing
+   splits; required value 0 (16 such kept pairs here).
 10. **Eval set + BM25.** 50 templated questions generated from
     test-split documents (product + city + category from the
     title; Roman Urdu / Urdu-script templates for those
@@ -121,8 +138,8 @@ order_id 34) in 75 docs; junk cleaned in 80 docs. Category
 inferred 41, language detected 59, owners still missing 75,
 metadata 93.9% → 95.9%. Kept by language: en 318, roman_ur 32,
 ur 15. Chunks 890 (2.44/doc, avg 68.9 tokens, min 21, max 80).
-Splits train 297 / dev 34 / test 34, leakage 0 / 0. BM25 on 50
-templated questions: hit@1 0.80, hit@5 1.00, MRR 0.8883.
+Splits train 294 / dev 36 / test 35, leakage 0 / 0 / 0 (doc ids / clusters / ≥0.70 pairs). BM25 on 50
+templated questions: hit@1 0.82, hit@5 1.00, MRR 0.8950.
 Readiness 75.5 → 99.2 (before components: usable 77.8,
 duplicate-free 79.8, PII-free 84.8, metadata 93.9,
 retrieval-ready 41.2; after: 100 / 100 / 100 / 95.9 / 100).

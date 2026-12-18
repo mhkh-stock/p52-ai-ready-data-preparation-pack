@@ -43,14 +43,43 @@ MIN_TOKENS = 8
 METADATA_FIELDS = ["category", "language", "owner",
                    "source_type", "updated_at"]
 
-PII_PATTERNS = [  # order matters: CNIC before phone/order
-    ("cnic", re.compile(r"\b\d{5}-\d{7}-\d\b"), "[CNIC]"),
-    ("email", re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b"),
+# Order matters: CNIC before phone/order. Variants covered
+# (regression-tested in checks.py): CNIC with dashes, spaces or
+# no separators; email plus-addressing and (at)/(dot) obfuscation;
+# PK mobile as 03xx-1234567, 0321-123 4567, (0321) 1234567,
+# 0321.1234567, +92/0092/92-prefixed and bare 3xx form; PK
+# landline 042-35781234 / +92 42 ...; order id ORD-123456,
+# ord-123456, ORD123456, ORD 123456. Digit-boundary guards stop
+# partial matches inside longer numbers (103211234567 is not a
+# phone). Eastern-Arabic/Urdu digits are transliterated in
+# clean_text first, so ۰۳۲۱... is caught too.
+PII_PATTERNS = [
+    ("cnic", re.compile(r"(?<!\d)\d{5}[- ]?\d{7}[- ]?\d(?!\w)"),
+     "[CNIC]"),
+    ("email", re.compile(
+        r"(?<![\w.+-])[\w.+-]+@[\w-]+\.[\w.-]*[\w](?![\w-])"),
      "[EMAIL]"),
-    ("phone", re.compile(r"(?:\+92[- ]?|0)3\d{2}[- ]?\d{7}\b"),
+    ("email", re.compile(
+        r"(?<![\w.+-])[\w.+-]+\s*(?:\(at\)|\[at\])\s*[\w-]+"
+        r"(?:\s*(?:\(dot\)|\[dot\]|\.)\s*[\w-]+)+", re.I),
+     "[EMAIL]"),
+    ("phone", re.compile(
+        r"(?<!\d)(?:(?:\+92|0092|92)[\s.\-]?\(?|\(?0?)"
+        r"(3\d{2})\)?[\s.\-]?\d{3}[\s.\-]?\d{4}(?!\w)"),
      "[PHONE]"),
-    ("order_id", re.compile(r"\bORD-\d{5,}\b"), "[ORDER_ID]"),
+    ("phone", re.compile(
+        r"(?<!\d)(?:(?:\+92|0092)[\s.\-]?(?:2[1-9]|[3-9]\d)"
+        r"[\s.\-]?\d{7,8}"
+        r"|0(?:2[1-9]|[3-9]\d)[\- ]\d{7,8})(?!\w)"),
+     "[PHONE]"),
+    ("order_id", re.compile(
+        r"(?<![A-Za-z0-9])ORD[- ]?\d{5,}(?!\d)", re.I),
+     "[ORDER_ID]"),
 ]
+# Near-duplicate pairs below the 0.80 dedupe threshold can still
+# leak across a train/test split; pairs at/above this similarity
+# are forced into the same split (see split step).
+LEAKAGE_GUARD_SIM = 0.70
 PLACEHOLDERS = {p for _, _, p in PII_PATTERNS}
 
 CATEGORY_KEYWORDS = {
@@ -79,27 +108,46 @@ TOKEN_RE = re.compile(r"[A-Za-z0-9\u0600-\u06FF]+")
 
 
 # ---------- cleaning / redaction / detection (unit-tested) ------
+_EASTERN_DIGITS = {ord(a) + i: str(i)
+                   for a in ("\u0660", "\u06f0") for i in range(10)}
+
+
 def clean_text(text):
-    """Normalise one raw body: entities, HTML, mojibake, space."""
+    """Normalise one raw body: entities, HTML, mojibake, space.
+
+    Real tags are stripped BEFORE entity unescaping, so literal
+    text written as &lt;b&gt; survives as "<b>" instead of being
+    eaten as markup; script/style blocks are removed whole so
+    their code never reaches the corpus. Eastern-Arabic/Urdu
+    digits become ASCII (so PII regexes see them), bidi-control
+    and zero-width characters are dropped, but ZWNJ/ZWJ are kept
+    -- they are meaningful in Urdu script.
+    """
     if not text:
         return ""
-    t = html.unescape(html.unescape(text))
+    t = re.sub(r"<(script|style)\b[^>]*>.*?</\1>", " ", text,
+               flags=re.I | re.S)
     t = re.sub(r"<[^>]+>", " ", t)
+    t = html.unescape(html.unescape(t))
     t = (t.replace("â€™", "'").replace("â€“", "-")
           .replace("Â", "").replace("â€œ", '"')
           .replace("â€\x9d", '"'))
     t = unicodedata.normalize("NFC", t)
+    t = t.translate(_EASTERN_DIGITS)
     t = (t.replace("’", "'").replace("‘", "'")
-          .replace("“", '"').replace("”", '"')
-          .replace("\u200b", "").replace("\ufeff", ""))
+          .replace("“", '"').replace("”", '"'))
+    t = re.sub(r"[\u200b\u2060\ufeff\u202a-\u202e"
+               r"\u2066-\u2069]", "", t)
+    t = re.sub(r"(?<=\d)[\u2013\u2014](?=\d)", "-", t)
     return re.sub(r"\s+", " ", t).strip()
 
 
 def has_junk(raw):
     if not (raw or "").strip():
         return False
-    return bool(re.search(r"<[a-zA-Z/][^>]*>|&(?:nbsp|amp|lt|gt);"
-                          r"|â€|Â|\r|\t|  +", raw or ""))
+    return bool(re.search(
+        r"<[a-zA-Z/][^>]*>|&(?:nbsp|amp|lt|gt);|&#\d+;|&#x[0-9a-fA-F]+;"
+        r"|â€|Â|\r|\t|  +", raw or ""))
 
 
 def _mask(kind, value):
@@ -130,10 +178,11 @@ def tokens(text):
 
 
 def content_token_count(text):
-    """Tokens excluding redaction placeholders."""
-    words = [w for w in (text or "").split()
-             if w.strip(".,;:") not in PLACEHOLDERS]
-    return len(TOKEN_RE.findall(" ".join(words)))
+    """Tokens excluding redaction placeholders, wherever they sit
+    ("email:[EMAIL]" and "([PHONE])." count as no content)."""
+    stripped = re.sub(r"\[(?:CNIC|EMAIL|PHONE|ORDER_ID)\]", " ",
+                      text or "")
+    return len(TOKEN_RE.findall(stripped))
 
 
 def is_stub(cleaned_redacted):
@@ -148,19 +197,38 @@ def detect_language(text):
         if urdu / len(letters) > 0.30:
             return "ur"
     toks = tokens(text)
-    if sum(1 for t in toks if t in ROMAN_URDU_WORDS) >= 3:
+    hits = sum(1 for t in toks if t in ROMAN_URDU_WORDS)
+    # >=3 stopwords, or a short text where they are a large share
+    # ("delivery charges hain" is Roman Urdu, not English)
+    if hits >= 3 or (hits >= 1 and len(toks) <= 6
+                     and hits / max(len(toks), 1) >= 0.25):
         return "roman_ur"
     return "en"
 
 
 def infer_category(title, text):
+    """Keyword inference. ASCII keywords match on word boundaries
+    ("accountant" is not Account & Login, "filtering" is not
+    Product Care); Urdu-script keywords match as substrings. A
+    tie for first place returns "" -- guessing between two
+    categories is worse than leaving it flagged missing."""
     hay = (title + " " + text).lower()
-    best, best_hits = "", 0
+    scored = []
     for category, keywords in CATEGORY_KEYWORDS.items():
-        hits = sum(hay.count(k) for k in keywords)
-        if hits > best_hits:
-            best, best_hits = category, hits
-    return best
+        hits = 0
+        for k in keywords:
+            if k.isascii():
+                hits += len(re.findall(
+                    r"\b" + re.escape(k) + r"\b", hay))
+            else:
+                hits += hay.count(k)
+        scored.append((hits, category))
+    scored.sort(reverse=True)
+    if not scored or scored[0][0] == 0:
+        return ""
+    if len(scored) > 1 and scored[1][0] == scored[0][0]:
+        return ""
+    return scored[0][1]
 
 
 def metadata_score(doc):
@@ -205,8 +273,10 @@ def chunk_text(text, size=CHUNK_TOKENS, overlap=CHUNK_OVERLAP):
     words = (text or "").split()
     if not words:
         return []
-    if size <= overlap:
-        raise ValueError("chunk size must exceed overlap")
+    if size <= 0 or not 0 <= overlap < size:
+        # negative overlap would silently skip words between
+        # chunks; overlap >= size would never advance
+        raise ValueError("need 0 <= overlap < chunk size")
     step = size - overlap
     chunks, start = [], 0
     while start < len(words):
@@ -224,7 +294,9 @@ class BM25:
         self.docs = docs_tokens
         self.n = len(docs_tokens)
         self.avg_len = (sum(len(d) for d in docs_tokens)
-                        / self.n) if self.n else 0.0
+                        / self.n) if self.n else 1.0
+        if self.avg_len == 0:
+            self.avg_len = 1.0
         df = Counter()
         for d in docs_tokens:
             df.update(set(d))
@@ -252,12 +324,41 @@ class BM25:
 
 
 # ---------- main pipeline -------------------------------------------
+REQUIRED_COLUMNS = ["doc_id", "title", "body", "source_type",
+                    "category", "language", "owner",
+                    "updated_at", "version", "tags"]
+LANGUAGE_ALIASES = {"urdu": "ur", "roman urdu": "roman_ur",
+                    "roman_urdu": "roman_ur", "english": "en"}
+
+
 def load_raw():
+    """Load + validate the export. A client file with a missing
+    column, blank/duplicate doc_id or junk version must fail
+    loudly here, not silently overwrite dispositions downstream
+    (duplicate ids) or crash mid-pipeline."""
     with open(RAW / "documents_SAMPLE.csv", newline="",
-              encoding="utf-8") as f:
-        rows = list(csv.DictReader(f))
+              encoding="utf-8-sig") as f:
+        reader = csv.DictReader(f)
+        missing = [c for c in REQUIRED_COLUMNS
+                   if c not in (reader.fieldnames or [])]
+        if missing:
+            raise SystemExit(
+                f"documents_SAMPLE.csv missing columns: {missing}")
+        rows = list(reader)
+    seen = set()
     for r in rows:
-        r["version"] = int(r["version"])
+        for c in REQUIRED_COLUMNS:
+            r[c] = (r.get(c) or "").strip() if c != "body" \
+                else (r.get(c) or "")
+        if not r["doc_id"]:
+            raise SystemExit("blank doc_id in input")
+        if r["doc_id"] in seen:
+            raise SystemExit(f"duplicate doc_id {r['doc_id']}")
+        seen.add(r["doc_id"])
+        m = re.search(r"\d+", r["version"])
+        r["version"] = int(m.group()) if m else 1
+        lang = r["language"].lower()
+        r["language"] = LANGUAGE_ALIASES.get(lang, lang)
     return rows
 
 
@@ -273,6 +374,13 @@ def run():
         cleaned = clean_text(doc["body"])
         redacted, findings = redact_pii(cleaned)
         doc["clean_text"] = redacted
+        # Title and tags are published too (clean_docs, workbook,
+        # BM25 index): PII hiding there leaked past a body-only
+        # sweep, so they are cleaned + redacted and counted.
+        doc["title"], title_findings = redact_pii(
+            clean_text(doc["title"]))
+        doc["tags"], tag_findings = redact_pii(doc["tags"])
+        findings = findings + title_findings + tag_findings
         doc["had_junk"] = has_junk(doc["body"])
         doc["pii_count"] = len(findings)
         for kind, placeholder, masked in findings:
@@ -297,14 +405,25 @@ def run():
     # drop stale older versions: same title, version < max version
     by_title = defaultdict(list)
     for doc in alive:
-        by_title[doc["title"]].append(doc)
+        # normalised title: case/whitespace variants of one page
+        # are one page
+        by_title[" ".join(doc["title"].lower().split())].append(doc)
     survivors = []
     for title, group in by_title.items():
         max_v = max(d["version"] for d in group)
         newest = best_doc([d for d in group
                            if d["version"] == max_v])
+        newest_cats = {d["category"].strip().lower()
+                       for d in group if d["version"] == max_v}
         for doc in group:
-            if doc["version"] < max_v:
+            cat = doc["category"].strip().lower()
+            # Same generic title in a different, stated category
+            # is a different page, not a stale version; a missing
+            # category on either side cannot prove that, so the
+            # version rule still applies.
+            same_page = (not cat or "" in newest_cats
+                         or cat in newest_cats)
+            if doc["version"] < max_v and same_page:
                 dispositions[doc["doc_id"]] = (
                     "stale_version", newest["doc_id"],
                     f"version {doc['version']} superseded by "
@@ -321,8 +440,8 @@ def run():
     by_hash = defaultdict(list)
     for doc in alive:
         key = hashlib.sha256(
-            (doc["title"] + "\n" + doc["clean_text"])
-            .encode("utf-8")).hexdigest()
+            (" ".join(doc["title"].lower().split()) + "\n"
+             + doc["clean_text"]).encode("utf-8")).hexdigest()
         doc["text_hash"] = key
         by_hash[key].append(doc)
     alive = []
@@ -368,8 +487,11 @@ def run():
         return x
 
     pair_sim = {}
+    guard_pairs = []  # kept pairs >= LEAKAGE_GUARD_SIM (split step)
     for a, b in sorted(candidate_pairs):
         sim = jaccard(shingle_sets[a], shingle_sets[b])
+        if sim >= LEAKAGE_GUARD_SIM:
+            guard_pairs.append((a, b, sim))
         if sim >= NEAR_THRESHOLD:
             pair_sim[(a, b)] = sim
             ra, rb = find(a), find(b)
@@ -456,29 +578,65 @@ def run():
                 "token_count": len(piece.split()),
                 "text": piece})
 
-    # split at cluster level, stratified by category of the
-    # representative, deterministic hash order. Removed cluster
-    # members inherit their representative's split, so no
-    # doc_id or near-dup cluster can cross splits.
+    # Split at cluster level, stratified by category,
+    # deterministic hash order. Removed cluster members inherit
+    # their representative's split. Leakage guard: kept pairs
+    # with similarity >= LEAKAGE_GUARD_SIM (below the dedupe
+    # threshold, so both survive -- 5 such planted pairs in this
+    # SAMPLE) are unioned into one split group, because a
+    # near-copy of a test doc sitting in train is leakage even
+    # though the cluster audit alone would call it clean. (Before
+    # this guard, one such pair did cross train/test.)
     def split_key(cluster_id):
         return hashlib.sha256(
             f"{SEED}:{cluster_id}".encode()).hexdigest()
 
-    by_category = defaultdict(list)
+    kept_ids = {d["doc_id"] for d in kept}
+    guard_kept = [(a, b, sim) for a, b, sim in guard_pairs
+                  if a in kept_ids and b in kept_ids]
+    gparent = {d["doc_id"]: d["doc_id"] for d in kept}
+
+    def gfind(x):
+        while gparent[x] != x:
+            gparent[x] = gparent[gparent[x]]
+            x = gparent[x]
+        return x
+
+    for a, b, _sim in guard_kept:
+        ra, rb = gfind(a), gfind(b)
+        if ra != rb:
+            gparent[max(ra, rb)] = min(ra, rb)
+    split_groups = defaultdict(list)
     for doc in kept:
-        by_category[doc["category"] or "(missing)"].append(doc)
+        split_groups[gfind(doc["doc_id"])].append(doc)
+    # stratify by the category of each group's first doc (groups
+    # are near-copies, so members normally share a category);
+    # assign whole groups until the ~10% test/dev doc targets
+    # for that category are met
+    groups_by_category = defaultdict(list)
+    for root, docs in split_groups.items():
+        docs.sort(key=lambda d: d["doc_id"])
+        groups_by_category[docs[0]["category"]
+                           or "(missing)"].append((root, docs))
     split_of = {}
-    for category, docs in by_category.items():
-        ordered = sorted(docs, key=lambda d: split_key(
-            d["cluster_id"]))
-        n = len(ordered)
+    for category, groups in groups_by_category.items():
+        groups.sort(key=lambda g: split_key(g[0]))
+        n = sum(len(docs) for _, docs in groups)
         n_test = max(1, round(n * 0.10)) if n >= 5 else 0
         n_dev = max(1, round(n * 0.10)) if n >= 5 else 0
-        for i, doc in enumerate(ordered):
-            split = ("test" if i < n_test else
-                     "dev" if i < n_test + n_dev else "train")
-            split_of[doc["doc_id"]] = split
-            doc["split"] = split
+        assigned_test = assigned_dev = 0
+        for _root, docs in groups:
+            if assigned_test < n_test:
+                split = "test"
+                assigned_test += len(docs)
+            elif assigned_dev < n_dev:
+                split = "dev"
+                assigned_dev += len(docs)
+            else:
+                split = "train"
+            for doc in docs:
+                split_of[doc["doc_id"]] = split
+                doc["split"] = split
     split_rows = []
     for doc in kept:
         split_rows.append({"doc_id": doc["doc_id"],
@@ -506,6 +664,9 @@ def run():
         len(kept_ids_by_split[a] & kept_ids_by_split[b])
         for a in kept_ids_by_split for b in kept_ids_by_split
         if a < b)
+    leakage_near_pairs = sum(
+        1 for a, b, _sim in guard_kept
+        if split_of[a] != split_of[b])
 
     # labelled eval set: templated questions from test-split docs
     title_re = re.compile(r"—\s*(.+?)\s*\(([^)]+)\)")
@@ -523,13 +684,24 @@ def run():
         m = title_re.search(doc["title"])
         product = m.group(1) if m else "item"
         city = m.group(2) if m else ""
-        if doc["language"] == "roman_ur":
+        # every language gets a distinct second template: with
+        # fewer test docs than questions, reusing the first
+        # template verbatim duplicated questions and double-
+        # counted them in hit@k/MRR
+        if doc["language"] == "roman_ur" and variant == 0:
             q = (f"{city} mein {product} ke baray mein "
                  f"maloomat chahiye, {doc['category'].lower()} "
                  f"ka tareeqa kya hai?")
-        elif doc["language"] == "ur":
+        elif doc["language"] == "roman_ur":
+            q = (f"{product} ki {doc['category'].lower()} "
+                 f"{city} mein kaisay hoti hai, tafseel "
+                 f"bata dein?")
+        elif doc["language"] == "ur" and variant == 0:
             q = (f"{city} میں {product} کے بارے میں معلومات "
                  f"چاہیے، طریقہ کیا ہے؟")
+        elif doc["language"] == "ur":
+            q = (f"{product} کی تفصیل {city} کے لیے "
+                 f"بتا دیں، کیا طریقہ ہے؟")
         elif variant == 0:
             q = (f"What are the {doc['category'].lower()} rules "
                  f"for the {product} in {city}?")
@@ -595,10 +767,24 @@ def run():
             and d["pii_count"] == 0 and not d["had_junk"]
             and metadata_score(d) == 100) / len(raw), 1),
     }
+    # after-components are measured on the kept corpus, not
+    # asserted: PII sweep over title+text, exact-hash uniqueness
+    # and no kept pair at/above the near-dedupe threshold
+    kept_dup_ids = set()
+    for (a, b), sim in pair_sim.items():
+        if a in kept_ids and b in kept_ids:
+            kept_dup_ids.update((a, b))
     after = {
-        "usable_content": 100.0,
-        "duplicate_free": 100.0,
-        "pii_free": 100.0,
+        "usable_content": round(100 * sum(
+            1 for d in kept if not is_stub(d["clean_text"]))
+            / len(kept), 1),
+        "duplicate_free": round(
+            100 * (len(kept) - len(kept_dup_ids)) / len(kept), 1),
+        "pii_free": round(100 * sum(
+            1 for d in kept
+            if not redact_pii(d["title"] + " "
+                              + d["clean_text"])[1])
+            / len(kept), 1),
         "metadata_completeness": round(
             sum(d["metadata_score_pct"] for d in kept)
             / len(kept), 1),
@@ -672,7 +858,10 @@ def run():
         "splits_kept_docs": {k: split_counts.get(k, 0)
                              for k in ("train", "dev", "test")},
         "leakage": {"doc_ids_crossing_splits": leakage_docs,
-                    "clusters_crossing_splits": leakage_clusters},
+                    "clusters_crossing_splits": leakage_clusters,
+                    "near_pairs_ge_0.70_crossing_splits":
+                        leakage_near_pairs,
+                    "near_pairs_ge_0.70_kept": len(guard_kept)},
         "eval_bm25_baseline": eval_metrics,
         "readiness": readiness,
         "honest_limits": [
